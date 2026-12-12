@@ -372,8 +372,8 @@ function card(c) {
   const media = el("div", "media");
   const v = document.createElement("video");
   v.controls = true; v.playsInline = true; v.preload = "none";
-  v.poster = full ? "cut_06.jpg" : "cut_" + c.id.slice(1) + ".jpg";
-  v.loop = false; v.playsInline = true; v.src = full ? "full.mp4" : "cut_" + c.id.slice(1) + ".mp4";
+  v.poster = (full ? "cut_06.jpg" : "cut_" + c.id.slice(1) + ".jpg") + "?v=253e372cbde7";
+  v.loop = false; v.playsInline = true; v.src = (full ? "full.mp4" : "cut_" + c.id.slice(1) + ".mp4") + "?v=253e372cbde7";
   media.append(v);
   const info = el("div", "info");
   const head = el("div", "head");
