@@ -1,0 +1,680 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>EP07 돌아가는 집 · 테이크 3 검수표</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: Dopamine Story's review page for a film in cuts. A map of every cut leads (its upload calendar), the full film comes
+   first, then one card per cut: a band for what changed, the vertical clip, OK / 수정 필요 / 보류 and a memo. */
+:root {
+  --bg: #f1f3f6;
+  --surface: #ffffff;
+  --ink: #15181d;
+  --muted: #5b6472;
+  --line: #dce0e7;
+  --accent: #2747b8; --accent-soft: #e5eafa;   /* a cut that changed in this version */
+  --ok: #1d7a46; --ok-soft: #e3f3ea;
+  --fix: #b9342a; --fix-soft: #fbe7e5;
+  --hold: #9a6a12; --hold-soft: #f8efd9;
+  --media-bg: #0d0f12;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111318; --surface: #1a1d23; --ink: #e9ecf1; --muted: #9ba3b0; --line: #2c313a;
+    --accent: #8fa8ff; --accent-soft: #1c2440;
+    --ok: #5cc68b; --ok-soft: #15301f; --fix: #ff8a7d; --fix-soft: #3a1c19; --hold: #e6b45a; --hold-soft: #352a12;
+    --media-bg: #060708; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111318; --surface: #1a1d23; --ink: #e9ecf1; --muted: #9ba3b0; --line: #2c313a;
+  --accent: #8fa8ff; --accent-soft: #1c2440;
+  --ok: #5cc68b; --ok-soft: #15301f; --fix: #ff8a7d; --fix-soft: #3a1c19; --hold: #e6b45a; --hold-soft: #352a12;
+  --media-bg: #060708; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+::selection { background: var(--accent-soft); color: var(--ink); }
+button, a, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 18px 48px; display: grid; gap: 22px; }
+.wrap > * { min-width: 0; }
+header { display: grid; gap: 7px; }
+h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.lead { margin: 0; font-size: 1.05rem; font-weight: 700; text-wrap: balance; }
+.lead .ver { display: block; margin-top: 2px; font-size: 0.86rem; font-weight: 400; color: var(--muted); text-wrap: pretty; }
+.next { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 0.82rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 1px dashed var(--accent);
+  border-radius: 999px; padding: 2px 10px; text-decoration: none; white-space: nowrap; }
+.chip:hover { text-decoration: underline; }
+.sub { margin: 0; color: var(--muted); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.sub span { white-space: nowrap; }
+.sub .n-ok { color: var(--ok); font-weight: 500; }
+.sub .n-fix { color: var(--fix); font-weight: 500; }
+.sub .n-hold { color: var(--hold); font-weight: 500; }
+.notice { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.notice[data-warn] { color: var(--fix); font-weight: 500; }
+h2 { margin: 0 0 10px; font-size: 0.8rem; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+
+/* the map of cuts */
+.map { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cell { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 7px 8px 8px; display: grid; gap: 1px;
+  min-width: 0; min-height: 68px; align-content: start; color: var(--ink); text-decoration: none; }
+.cell .c { font-family: var(--font-mono); font-weight: 500; font-size: 0.8rem; }
+.cell .t { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cell .s { font-size: 0.8rem; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cell:hover .c { text-decoration: underline; }
+.cell[data-kind="new"] { border: 1px dashed var(--accent); background: var(--accent-soft); }
+.cell[data-kind="new"] .s { color: var(--accent); }
+.cell[data-status="ok"] { background: var(--ok-soft); border-color: var(--ok); }
+.cell[data-status="ok"] .s { color: var(--ok); }
+.cell[data-status="fix"] { background: var(--fix-soft); border-color: var(--fix); }
+.cell[data-status="fix"] .s { color: var(--fix); }
+.cell[data-status="hold"] { background: var(--hold-soft); border-color: var(--hold); }
+.cell[data-status="hold"] .s { color: var(--hold); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px;
+  border: 1px solid var(--line); background: var(--surface); }
+.legend .l-new i { background: var(--accent-soft); border: 1px dashed var(--accent); }
+.legend .l-ok i { background: var(--ok-soft); border-color: var(--ok); }
+.legend .l-fix i { background: var(--fix-soft); border-color: var(--fix); }
+.legend .l-hold i { background: var(--hold-soft); border-color: var(--hold); }
+
+/* folded lists */
+.folds { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.folds details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; min-width: 0; }
+.folds summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+.folds summary b { font-family: var(--font-mono); color: var(--muted); font-weight: 500; margin-left: 4px; }
+.folds ul { margin: 8px 0 2px; padding-left: 1.1em; display: grid; gap: 4px; font-size: 0.9rem; }
+.folds li b { font-family: var(--font-mono); font-weight: 500; margin-right: 4px; }
+
+/* cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex;
+  flex-direction: column; min-width: 0; scroll-margin-top: 16px; }
+.card[data-status="ok"] { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+.card[data-status="fix"] { border-color: var(--fix); box-shadow: 0 0 0 1px var(--fix); }
+.card[data-status="hold"] { border-color: var(--hold); box-shadow: 0 0 0 1px var(--hold); }
+.band { padding: 9px 14px; font-weight: 700; font-size: 0.9rem; border-bottom: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
+.card[data-kind="new"] .band { background: var(--accent-soft); color: var(--accent); }
+.card[data-kind="same"] .band { background: var(--bg); color: var(--muted); font-weight: 500; }
+.card[data-kind="full"] .band { background: var(--ink); color: var(--surface); }
+.media { background: var(--media-bg); aspect-ratio: 9 / 16; max-width: 100%; }
+.media video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.info { padding: 12px 14px 14px; display: grid; gap: 8px; min-width: 0; align-content: start; }
+.head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.slate { font-family: var(--font-mono); font-weight: 500; font-size: 0.8rem; background: var(--ink); color: var(--surface);
+  border-radius: 4px; padding: 1px 7px; }
+.card[data-kind="new"] .slate { background: var(--accent); }
+.dur { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.state { margin-left: auto; font-size: 0.75rem; font-weight: 700; border-radius: 4px; padding: 1px 8px; color: var(--muted); background: var(--bg); }
+.state[data-s="ok"] { color: var(--ok); background: var(--ok-soft); }
+.state[data-s="fix"] { color: var(--fix); background: var(--fix-soft); }
+.state[data-s="hold"] { color: var(--hold); background: var(--hold-soft); }
+.title { margin: 0; font-weight: 700; font-size: 0.98rem; line-height: 1.45; }
+.change, .temp { margin: 0; font-size: 0.86rem; line-height: 1.5; }
+.change b { color: var(--accent); margin-right: 5px; }
+.temp b { color: var(--hold); margin-right: 5px; }
+.more { font-size: 0.86rem; color: var(--muted); }
+.more summary { cursor: pointer; }
+.more p { margin: 6px 0 0; }
+.more .en { font-style: italic; }
+.actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.act { font: inherit; font-size: 0.9rem; font-weight: 700; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  border-radius: 8px; padding: 6px 8px; min-height: 44px; cursor: pointer; white-space: nowrap; transition: background-color 0.12s, color 0.12s; }
+.act:active { transform: translateY(1px); }
+@media (hover: hover) { .act:hover { border-color: var(--muted); } }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.tools .act { min-height: 40px; padding: 6px 12px; font-weight: 500; font-size: 0.86rem; }
+.act[data-v="ok"][aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.act[data-v="fix"][aria-pressed="true"] { background: var(--fix); border-color: var(--fix); color: var(--surface); }
+.act[data-v="hold"][aria-pressed="true"] { background: var(--hold); border-color: var(--hold); color: var(--surface); }
+.act:disabled, .pick:disabled, textarea:disabled { opacity: 0.55; cursor: not-allowed; }
+textarea { font: inherit; font-size: 0.88rem; width: 100%; min-height: 64px; resize: vertical; border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; background: var(--bg); color: var(--ink); caret-color: var(--accent); }
+.card[data-status="fix"] textarea { border-color: var(--fix); }
+.saved { font-size: 0.75rem; color: var(--muted); min-height: 1.1em; }
+
+/* the full film: the first thing to watch */
+.card.full { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); max-width: 780px; }
+.card.full .band { grid-column: 1 / -1; }
+.card.full .info { padding: 16px 18px; gap: 10px; }
+.card.full textarea { min-height: 96px; }
+.tracks { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.tracks-h { margin: 0; font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+.track { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 4px 10px; align-items: center; }
+.track .name { font-weight: 700; font-size: 0.9rem; }
+.track .desc { grid-column: 2 / -1; color: var(--muted); font-size: 0.82rem; }
+.pick { font: inherit; font-size: 0.82rem; font-weight: 500; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.pick[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.pick.use[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
+
+footer { font-size: 0.78rem; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* the bar fixed at the bottom: progress (tap = cut map), next unmarked cut, copy the result */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08); padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+body[data-typing] .dock { transform: translateY(calc(100% + 4px)); }
+.dock-in { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+.dock-bar { position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: transparent; }
+.dock-bar i { display: block; height: 100%; width: 100%; background: var(--ok); transform: scaleX(0); transform-origin: left center;
+  transition: transform 0.3s ease-out; }
+.dock-tally { flex: 1 1 auto; min-width: 0; min-height: 44px; display: grid; align-content: center; gap: 1px; text-align: left; font: inherit;
+  color: var(--ink); background: none; border: 0; padding: 2px 4px; cursor: pointer; border-radius: 6px; }
+.dock-tally b { font-family: var(--font-mono); font-weight: 500; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.dock-tally small { font-size: 0.76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock-tally small .n-fix { color: var(--fix); font-weight: 700; }
+.dock-btn, .dock-act .act { min-height: 44px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 0.9rem; font-weight: 700;
+  white-space: nowrap; cursor: pointer; }
+.dock-btn { border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.dock-act { display: contents; }
+.dock-act .act { background: var(--accent); border: 1px solid var(--accent); color: var(--surface); min-width: 92px; }
+
+/* phone: one cut per screen */
+@media (max-width: 640px) {
+  .wrap { gap: 18px; padding-block: 14px 28px; }
+  h1 { font-size: 1.1rem; }
+  .lead { font-size: 1rem; }
+  .map { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .cell { min-height: 56px; padding: 6px 7px 7px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .card { scroll-margin-top: 10px; }
+  .band { padding: 7px 12px; font-size: 0.84rem; }
+  .media { aspect-ratio: auto; height: min(calc((100vw - 32px) * 16 / 9), 58vh); height: min(calc((100vw - 32px) * 16 / 9), 58svh); }
+  .card.full { display: flex; }
+  .card.full .info, .info { padding: 11px 12px 13px; gap: 9px; }
+  .title { font-size: 1.02rem; }
+  .change, .temp, .more { font-size: 0.92rem; }
+  .act { font-size: 0.95rem; }
+  textarea, .card.full textarea { font-size: 16px; min-height: 52px; }
+  .folds summary { min-height: 32px; display: flex; align-items: center; }
+}
+
+/* phone on its side: clip beside the marks */
+@media (orientation: landscape) and (max-height: 540px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+  .card, .card.full { display: grid; grid-template-columns: auto minmax(0, 1fr); max-width: none; }
+  .card .band { grid-column: 1 / -1; }
+  .media { aspect-ratio: 9 / 16; height: 74vh; height: 74svh; width: auto; }
+  .card.full .info, .info { padding: 10px 12px; }
+  textarea { font-size: 16px; }
+}
+@media(max-width:640px){header .next,header .sub,header .notice:not(.error),section[aria-labelledby=full-h]>h2{display:none} header{margin-bottom:8px} .card.full .info{padding:10px 12px} .card.full .title{display:none} .card.full textarea{min-height:58px} .card .actions button, .dock-btn, .dock-act button{min-height:44px}} </style>
+
+<div class="wrap">
+  <header>
+    <h1><span>Built By Madmen</span> 검수</h1>
+    <p class="lead" id="lead"></p>
+    <p class="next" id="next"></p>
+    <p class="sub" id="sub"></p>
+    <p class="notice" id="notice">표시와 메모는 이 기기에 저장됩니다. 검수를 마치면 결과 복사를 눌러 주세요.</p>
+  </header><section aria-labelledby="full-h">
+    <h2 id="full-h">전체 영상</h2>
+    <div id="full-slot"></div>
+  </section>
+
+  <section aria-labelledby="map-h">
+    <h2 id="map-h">컷 지도 · 누르면 그 컷으로 갑니다</h2>
+    <div class="map" id="map"></div>
+    <div class="legend">
+      <span class="l-new"><i></i>이번에 바뀐 컷</span>
+      <span class="l-same"><i></i>지난 버전과 같음</span>
+      <span class="l-ok"><i></i>OK</span>
+      <span class="l-fix"><i></i>수정 필요</span>
+      <span class="l-hold"><i></i>보류</span>
+    </div>
+  </section>
+
+  <div class="folds">
+    <details id="sum-box"><summary>이번 버전에서 바뀐 점<b id="nsum"></b></summary><ul id="summary"></ul></details>
+    <details id="temp-box"><summary>검수할 부분<b id="ntemp"></b></summary><ul id="temps"></ul></details>
+  </div>
+
+  
+
+  <section aria-labelledby="cuts-h">
+    <h2 id="cuts-h">컷별 검수</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer>검수 결과는 이 기기에 저장됩니다. 결과 복사로 메모와 표시를 함께 복사할 수 있습니다.</footer>
+</div>
+
+<nav class="dock" id="dock" aria-label="검수 진행">
+  <div class="dock-bar" aria-hidden="true"><i id="dock-fill"></i></div>
+  <div class="dock-in">
+    <button type="button" class="dock-tally" id="dock-tally" aria-label="컷 지도로 가기"><b id="dock-n"></b><small id="dock-x"></small></button>
+    <button type="button" class="dock-btn" id="dock-next">다음 미검수</button>
+    <span class="dock-act" id="dock-act"></span>
+  </div>
+</nav>
+
+<script>
+const SHEET = {"episode": "EP07 돌아가는 집", "version": "테이크 3 · B안 · 54초 · 영어 내레이션과 효과음", "collection": "bbm_ep07_take3_B", "length": "0:54.0", "summary": ["A1과 여자친구, 친구, 어머니 네 명을 새 3D 배우로 교체했습니다.", "기존 영어 녹음과 자막, 바퀴와 레일이 보이는 B안 세트를 유지했습니다."], "placeholders": ["1번에서 A1이 놀라는 표정과 9번에서 여자친구가 지루해하는 표정을 봐주세요.", "11번 친구의 비명과 13~14번 어머니의 추격을 이어서 보실 수 있습니다."], "cuts": [{"id": "c01", "label": "C01", "kind": "new", "tag": "침실 벽", "start": "0:00.0", "end": "0:05.8", "at": "0:00", "say": "Your girlfriend has completely lost her #@%! mind, and now she wants the sun to wake her up.", "ko": "여자친구가 완전히 미쳤습니다. 이제는 아침 햇살에 잠을 깨고 싶대요.", "picture": "첫 망치질에 주인공이 놀라 깨고, 두 번째에 벽 너머 여자친구가 보입니다.", "changed": "A1이 눈을 뜨고 놀라는 순간과 구멍 너머 여자친구의 표정을 새로 잡았습니다.", "temp": ""}, {"id": "c02", "label": "C02", "kind": "new", "tag": "동쪽 창문", "start": "0:05.8", "end": "0:08.6", "at": "0:05", "say": "So you build the bedroom facing the sunrise.", "ko": "그래서 해가 뜨는 쪽으로 침실을 냅니다.", "picture": "주인공이 창틀을 들고 뛰어와 구멍에 끼웁니다.", "changed": "A1의 팔 길이에 맞춰 창틀을 든 양손과 손을 떼는 동작을 조정했습니다.", "temp": ""}, {"id": "c03", "label": "C03", "kind": "new", "tag": "반대편 거실", "start": "0:08.6", "end": "0:13.3", "at": "0:08", "say": "But the living room faces the back, so she can't see who's at the door and feels caged.", "ko": "그런데 거실은 뒤쪽이라 누가 현관에 왔는지 볼 수 없죠. 갇힌 기분이 듭니다.", "picture": "친구가 현관을 두드리는 동안 여자친구는 옥수수밭 쪽 창살을 잡습니다.", "changed": "여자친구가 양손으로 창살을 잡았다가 놓는 시점에 손가락 위치를 맞췄습니다.", "temp": ""}, {"id": "c04", "label": "C04", "kind": "new", "tag": "방 바꾸기", "start": "0:13.3", "end": "0:16.0", "at": "0:13", "say": "So you smash out the walls and swap the rooms.", "ko": "그래서 벽을 허물고 방 위치를 맞바꿉니다.", "picture": "칸막이가 부서지고 침대와 소파가 반대쪽으로 움직입니다.", "changed": "새 배우들의 몸과 침대, 소파 위치를 넣어 벽돌이 튀고 떨어지는 경로를 다시 계산했습니다.", "temp": ""}, {"id": "c05", "label": "C05", "kind": "new", "tag": "어두운 침실", "start": "0:16.0", "end": "0:19.1", "at": "0:16", "say": "But now the bedroom is dark, and she wants the sun back.", "ko": "이번엔 침실이 어둡다고 햇빛을 돌려 달랍니다.", "picture": "지붕이 닫히고 어두운 방에서 여자친구가 눈을 뜹니다.", "changed": "여자친구가 잠에서 깨고 햇빛을 찾는 표정을 새 얼굴에 맞췄습니다.", "temp": ""}, {"id": "c06", "label": "C06", "kind": "new", "tag": "바퀴와 레일", "start": "0:19.1", "end": "0:24.0", "at": "0:19", "say": "So you put the whole house on twelve army truck wheels, and a motor turns it to the sun.", "ko": "그래서 군용 트럭 바퀴 열두 개에 집을 통째로 올리고 모터로 해를 향해 돌립니다.", "picture": "바퀴가 차례로 들어가고 바닥의 원형 레일이 바퀴에 닿습니다.", "changed": "바퀴 12개가 차례로 들어가고 집이 내려앉는 B안의 타이밍을 유지했습니다.", "temp": ""}, {"id": "c07", "label": "C07", "kind": "new", "tag": "수도관 파열", "start": "0:24.0", "end": "0:28.2", "at": "0:24", "say": "But the first turn twists the water pipes like a wet towel until they burst.", "ko": "그런데 처음 돌리자마자 수도관이 젖은 수건처럼 꼬이다 터집니다.", "picture": "회전하는 집 아래에서 배관이 서로 꼬입니다.", "changed": "배관이 꼬이고 터지는 동작과 기존 효과음의 타이밍을 유지했습니다.", "temp": ""}, {"id": "c08", "label": "C08", "kind": "new", "tag": "회전 이음쇠", "start": "0:28.2", "end": "0:31.6", "at": "0:28", "say": "So you run them up through the middle, where a joint spins with the house.", "ko": "이번엔 한가운데로 배관을 올려 집과 함께 돌아가는 이음쇠를 답니다.", "picture": "주인공이 중앙 배관을 끌어올려 이음쇠를 맞춥니다.", "changed": "A1이 이음쇠를 맞출 때 손바닥과 손가락이 배관에 닿게 조정했습니다.", "temp": ""}, {"id": "c09", "label": "C09", "kind": "new", "tag": "하루 한 바퀴", "start": "0:31.6", "end": "0:34.9", "at": "0:31", "say": "But one full turn takes all day, and she gets bored.", "ko": "그런데 한 바퀴에 하루가 꼬박 걸리니 여자친구가 지루해합니다.", "picture": "햇빛이 움직이는 동안 여자친구는 소파에 누워 하품합니다.", "changed": "여자친구가 한 손으로 뺨을 받치고 소파에 늘어지는 동작을 맞췄습니다.", "temp": ""}, {"id": "c10", "label": "C10", "kind": "new", "tag": "22초 회전", "start": "0:34.9", "end": "0:38.9", "at": "0:34", "say": "So you add a speed button, and the house spins around in twenty-two seconds.", "ko": "그래서 속도 버튼을 달았더니 22초 만에 한 바퀴를 돕니다.", "picture": "버튼을 누르면 집이 빨리 돌고 숫자가 22까지 올라갑니다.", "changed": "첫 버튼을 누르는 손과 여자친구의 표정이 창틀 사이로 함께 보이도록 카메라를 옮겼습니다.", "temp": ""}, {"id": "c11", "label": "C11", "kind": "new", "tag": "친구의 비명", "start": "0:38.9", "end": "0:43.9", "at": "0:38", "say": "But your friend sees the cornfield flying past and screams that something's wrong with his head.", "ko": "친구는 옥수수밭이 날아가는 걸 보고 자기 머리에 문제가 생겼다고 비명을 지릅니다.", "picture": "컵을 떨어뜨린 친구가 두 손으로 머리를 감쌉니다.", "changed": "친구가 컵을 놓치고 머리를 감싸며 비명을 지를 때 손과 얼굴을 함께 움직였습니다.", "temp": ""}, {"id": "c12", "label": "C12", "kind": "new", "tag": "플러그", "start": "0:43.9", "end": "0:45.3", "at": "0:43", "say": "So you go to pull the plug.", "ko": "그래서 플러그를 뽑으러 갑니다.", "picture": "주인공이 플러그에 손을 뻗자 친구가 계단을 비틀거리며 내려옵니다.", "changed": "플러그를 잡는 A1의 손과 계단에서 비틀거리는 친구의 다리 위치를 맞췄습니다.", "temp": ""}, {"id": "c13", "label": "C13", "kind": "new", "tag": "문고리와 버튼", "start": "0:45.3", "end": "0:48.9", "at": "0:45", "say": "But your mother is at the front door, so your girlfriend hits the button.", "ko": "그런데 현관에 어머니가 와 계시네요. 여자친구가 버튼을 누릅니다.", "picture": "어머니가 문고리를 잡자 창 너머 여자친구가 웃고 버튼을 누릅니다.", "changed": "새 어머니 배우가 계단을 오르고 문고리를 잡는 순간과 여자친구가 웃는 장면을 이어 붙였습니다.", "temp": ""}, {"id": "c14", "label": "C14", "kind": "new", "tag": "추격과 결말", "start": "0:48.9", "end": "0:54.0", "at": "0:48", "say": "The door slides away, your mother chases it around the house, gives up, and goes home.", "ko": "현관문이 옆으로 달아납니다. 어머니는 집을 빙 돌아 문을 쫓다가 포기하고 집으로 돌아갑니다.", "picture": "어머니가 멀어지는 현관문을 따라 뛰다가 손을 내젓고 돌아갑니다.", "changed": "어머니가 문을 쫓다가 손을 내젓고 돌아서는 동작으로 끝냅니다.", "temp": ""}], "soundtracks": []};
+const LABEL = { ok: "OK", fix: "수정 필요", hold: "보류", "": "미검수" };
+const SHORT = { ok: "OK", fix: "수정", hold: "보류" };
+const state = {};      // cut id or "overall" -> {status, note}; "bgm" -> {pick}
+const timers = {}, busy = {};
+let db = null, writable = true;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const cur = id => state[id] || (state[id] = { status: "", note: "" });
+function notice(text, warn) {
+  const n = document.getElementById("notice");
+  n.textContent = text;
+  if (warn) n.dataset.warn = ""; else delete n.dataset.warn;
+}
+function jump(id) {
+  const c = document.getElementById("card-" + id);
+  if (!c) return;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  c.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+function jumpLink(a, id) { a.href = "#card-" + id; a.addEventListener("click", ev => { ev.preventDefault(); jump(id); }); }
+
+function renderHeader() {
+  const lead = document.getElementById("lead");
+  lead.textContent = SHEET.episode;
+  lead.append(el("span", "ver", SHEET.version));
+  const next = document.getElementById("next");
+  const changed = SHEET.cuts.filter(c => c.kind === "new");
+  if (!changed.length) { next.textContent = "이번 버전에서 바뀐 컷이 없습니다."; return; }
+  let show = changed;
+  if (changed.length === SHEET.cuts.length) {   // a first version: every cut is new, so point at the ones tagged apart
+    const n = {};
+    for (const c of changed) n[c.tag] = (n[c.tag] || 0) + 1;
+    const common = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+    show = changed.filter(c => ["c01","c09","c11","c14"].includes(c.id));
+    next.append("네 배우의 표정과 동작을 확인해 주세요." + (show.length ? "" : ""));
+    if (!show.length) return;
+  } else {
+    next.append("바뀐 컷 " + changed.length + "개부터 봐 주세요");
+  }
+  const chips = el("span", "chips");
+  for (const c of show) { const a = el("a", "chip", c.label + " " + c.tag); jumpLink(a, c.id); chips.append(a); }
+  next.append(chips);
+}
+
+function renderSub() {
+  let ok = 0, fix = 0, hold = 0;
+  for (const c of SHEET.cuts) { const s = cur(c.id).status; if (s === "ok") ok++; else if (s === "fix") fix++; else if (s === "hold") hold++; }
+  const sub = document.getElementById("sub");
+  sub.textContent = "";
+  sub.append("길이 " + SHEET.length + " · 컷 " + SHEET.cuts.length + "개 · 검수 " + (ok + fix + hold) + "/" + SHEET.cuts.length + " · ");
+  sub.append(el("span", "n-ok", "OK " + ok), " · ", el("span", "n-fix", "수정 필요 " + fix), " · ", el("span", "n-hold", "보류 " + hold));
+  const all = cur("overall").status;
+  if (all) sub.append(" · 전체 " + LABEL[all]);
+  const done = ok + fix + hold, total = SHEET.cuts.length;
+  document.getElementById("dock-n").textContent = "검수 " + done + "/" + total;
+  const x = document.getElementById("dock-x");
+  x.textContent = "";
+  x.append("OK " + ok + " · ", el("span", fix ? "n-fix" : null, "수정 " + fix), " · 보류 " + hold);
+  document.getElementById("dock-fill").style.transform = "scaleX(" + (total ? done / total : 0) + ")";
+  document.getElementById("dock-next").textContent = done < total ? "다음 미검수" : "전체 의견";
+}
+
+function nextOpen() {   // the next cut without a mark below where the viewer is; then wrap; all marked -> the whole film
+  const open = SHEET.cuts.filter(c => !cur(c.id).status);
+  if (!open.length) { jump("overall"); return; }
+  const y = window.scrollY + 40;
+  const below = open.find(c => document.getElementById("card-" + c.id).getBoundingClientRect().top + window.scrollY > y);
+  jump((below || open[0]).id);
+}
+
+function renderMap() {
+  const map = document.getElementById("map");
+  for (const c of SHEET.cuts) {
+    const a = el("a", "cell"); a.id = "cell-" + c.id; a.dataset.kind = c.kind; jumpLink(a, c.id);
+    a.append(el("span", "c", c.label), el("span", "t", c.at), el("span", "s"));
+    map.append(a);
+  }
+  paintMap();
+}
+function paintMap() {
+  for (const c of SHEET.cuts) {
+    const a = document.getElementById("cell-" + c.id);
+    const s = cur(c.id).status;
+    a.dataset.status = s;
+    a.querySelector(".s").textContent = s ? SHORT[s] : (c.kind === "new" ? c.tag : "같음");
+    a.setAttribute("aria-label", c.label + " " + c.at + ", " + (c.kind === "new" ? "바뀐 컷" : "지난 버전과 같음") + ", " + LABEL[s]);
+  }
+}
+
+function renderFolds() {
+  const sum = document.getElementById("summary"), temps = document.getElementById("temps");
+  for (const t of SHEET.summary) sum.append(el("li", null, t));
+  document.getElementById("nsum").textContent = SHEET.summary.length;
+  if (!SHEET.summary.length) document.getElementById("sum-box").hidden = true;
+  let n = 0;
+  for (const c of SHEET.cuts) if (c.temp) { const li = el("li"); li.append(el("b", null, c.label), c.temp); temps.append(li); n++; }
+  for (const t of SHEET.placeholders) { temps.append(el("li", null, t)); n++; }
+  document.getElementById("ntemp").textContent = n;
+  if (!n) document.getElementById("temp-box").hidden = true;
+}
+
+function card(c) {
+  const full = c.kind === "full";
+  const a = el("article", full ? "card full" : "card"); a.id = "card-" + c.id; a.dataset.kind = c.kind; a.dataset.status = "";
+  a.append(el("div", "band", full ? "처음부터 끝까지 이어 보기 · " + SHEET.length : c.kind === "new" ? "바뀜 · " + c.tag : c.tag));
+  const media = el("div", "media");
+  const v = document.createElement("video");
+  v.controls = true; v.playsInline = true; v.preload = "none";
+  v.poster = (full ? "cut_01.jpg" : "cut_" + c.id.slice(1) + ".jpg") + "?v=4121f87772fc";
+  v.loop = false; v.playsInline = true; v.src = (full ? "full.mp4" : "cut_" + c.id.slice(1) + ".mp4") + "?v=4121f87772fc";
+  media.append(v);
+  const info = el("div", "info");
+  const head = el("div", "head");
+  const st = el("span", "state", LABEL[""]); st.id = "state-" + c.id;
+  head.append(el("span", "slate", c.label), el("span", "dur", full ? SHEET.length : c.start + "–" + c.end), st);
+  info.append(head);
+  if (full) {
+    info.append(el("p", "title", "전체 흐름을 먼저 보고 전체 의견을 남겨 주세요. 컷별 표시는 아래에서 합니다."));
+  } else {
+    info.append(el("p", "title", c.ko));
+    if (c.kind === "new" && c.changed.trim()) { const p = el("p", "change"); p.append(el("b", null, "바뀐 점"), c.changed); info.append(p); }
+    if (c.temp) { const p = el("p", "temp"); p.append(el("b", null, "아직 임시"), c.temp); info.append(p); }
+  }
+  const actions = el("div", "actions");
+  for (const val of ["ok", "fix", "hold"]) {
+    const b = el("button", "act", LABEL[val]); b.type = "button"; b.dataset.v = val; b.id = c.id + "-" + val;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => choose(c.id, val));
+    actions.append(b);
+  }
+  const ta = document.createElement("textarea");
+  ta.id = "note-" + c.id; ta.rows = full ? 3 : 2;
+  ta.setAttribute("aria-label", (full ? "전체" : c.label) + " 메모");
+  ta.placeholder = full ? "전체 의견을 남겨 주세요" : "이 장면에 대한 메모";
+  ta.addEventListener("input", () => { cur(c.id).note = ta.value; mark(c.id, "입력 중"); later(c.id); });
+  ta.addEventListener("blur", () => { if (timers[c.id]) { clearTimeout(timers[c.id]); delete timers[c.id]; save(c.id); } });
+  const saved = el("div", "saved"); saved.id = "saved-" + c.id;
+  info.append(actions, ta, saved);
+  if (!full) {
+    const more = el("details", "more");
+    more.append(el("summary", null, "화면 설명과 영어 대사"), el("p", null, c.picture), el("p", "en", c.say));
+    info.append(more);
+  }
+  if (full && (SHEET.soundtracks || []).length > 1) info.append(trackBox(v));
+  a.append(media, info);
+  return a;
+}
+
+// two or more soundtracks: the film's own sound is one, the others play from their own file in step with the muted film
+function trackBox(film) {
+  const box = el("div", "tracks");
+  box.append(el("p", "tracks-h", "음악 후보 · 영상을 튼 채로 '듣기'를 누르면 소리만 바뀝니다. 마음에 드는 곡에 '이걸로'"));
+  const alt = document.createElement("audio"); alt.preload = "none";
+  let playing = (SHEET.soundtracks.find(t => !t.file) || SHEET.soundtracks[0]).id;
+  film.addEventListener("play", () => { if (!film.muted) return; alt.currentTime = film.currentTime; alt.play().catch(() => {}); });
+  film.addEventListener("pause", () => alt.pause());
+  film.addEventListener("ended", () => alt.pause());
+  film.addEventListener("seeked", () => { alt.currentTime = film.currentTime; });
+  film.addEventListener("timeupdate", () => { if (film.muted && Math.abs(alt.currentTime - film.currentTime) > 0.12) alt.currentTime = film.currentTime; });
+  const paintListen = () => { for (const t of SHEET.soundtracks) document.getElementById("listen-" + t.id).setAttribute("aria-pressed", String(t.id === playing)); };
+  for (const t of SHEET.soundtracks) {
+    const row = el("div", "track");
+    const listen = el("button", "pick", "듣기"); listen.type = "button"; listen.id = "listen-" + t.id;
+    const use = el("button", "pick use", "이걸로"); use.type = "button"; use.id = "use-" + t.id; use.setAttribute("aria-pressed", "false");
+    listen.addEventListener("click", () => {
+      playing = t.id; paintListen();
+      if (!t.file) { alt.pause(); film.muted = false; return; }
+      film.muted = true; alt.src = t.file; alt.currentTime = film.currentTime;
+      if (!film.paused) alt.play().catch(() => {});
+    });
+    use.addEventListener("click", () => { const s = cur("bgm"); s.pick = s.pick === t.id ? "" : t.id; paintBgm(); later("bgm", 0); });
+    row.append(listen, el("span", "name", t.label), use, el("span", "desc", t.desc));
+    box.append(row);
+  }
+  const saved = el("div", "saved"); saved.id = "saved-bgm";
+  box.append(saved, alt);
+  setTimeout(paintListen, 0);
+  return box;
+}
+function paintBgm() {
+  const pick = cur("bgm").pick || "";
+  for (const t of SHEET.soundtracks || []) { const b = document.getElementById("use-" + t.id); if (b) b.setAttribute("aria-pressed", String(t.id === pick)); }
+}
+
+function paint(id) {
+  const card = document.getElementById("card-" + id);
+  if (!card) return;
+  const s = cur(id);
+  card.dataset.status = s.status || "";
+  const st = document.getElementById("state-" + id); st.dataset.s = s.status || ""; st.textContent = LABEL[s.status || ""];
+  for (const val of ["ok", "fix", "hold"]) document.getElementById(id + "-" + val).setAttribute("aria-pressed", String(s.status === val));
+  const t = document.getElementById("note-" + id);
+  if (document.activeElement !== t) t.value = s.note || "";
+}
+
+function choose(id, val) {
+  const s = cur(id);
+  s.status = s.status === val ? "" : val;   // a second tap clears the mark
+  paint(id); paintMap(); renderSub(); later(id, 0);
+}
+
+function later(id, delay = 900) {   // one write per pause in typing
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => { delete timers[id]; save(id); }, delay);
+}
+function mark(id, text) { const s = document.getElementById("saved-" + id); if (s) s.textContent = text; }
+
+async function save(id) {
+  if (!db || !writable) return;
+  if (busy[id]) { busy[id].again = true; return; }   // one write at a time per document
+  busy[id] = { again: false };
+  mark(id, "저장 중…");
+  try {
+    const s = cur(id);
+    const body = id === "bgm" ? { pick: s.pick || "" } : { status: s.status || "", note: s.note || "" };
+    body.at = new Date().toISOString();
+    await db.doc(SHEET.collection + "/" + id).set(body);
+    mark(id, "저장됨");
+  } catch (e) {
+    if (e && e.code === "invalid_argument") lock("이 화면에서는 검수 표시를 저장할 수 없습니다. 보기 전용으로 열려 있습니다.");
+    mark(id, "저장 실패. 잠시 뒤 다시 눌러 주세요");
+  } finally {
+    const again = busy[id].again;
+    delete busy[id];
+    if (again) save(id);
+  }
+}
+
+function lock(text) {
+  writable = false;
+  notice(text, true);
+  for (const b of document.querySelectorAll(".act, .pick.use")) b.disabled = true;
+  for (const t of document.querySelectorAll("textarea")) t.disabled = true;
+}
+
+async function connect() {
+  const [store, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+  if (!store) { lock("검수 표시는 claude.ai에 로그인한 상태로 이 페이지를 열어야 저장됩니다."); return; }
+  db = store;
+  if (user && (await user.can("data.write")) === false) lock("이 화면에서는 검수 표시를 저장할 수 없습니다. 보기 전용으로 열려 있습니다.");
+  const waiting = setTimeout(() => notice("저장된 검수 기록을 아직 불러오지 못했습니다. 잠시 뒤 다시 확인해 주세요.", true), 10000);
+  db.collection(SHEET.collection).onSnapshot(snap => {
+    for (const d of snap.docs) {
+      if (timers[d.id] || busy[d.id]) continue;   // the viewer's own edit in progress wins
+      const data = d.data() || {};
+      if (d.id === "bgm") { state.bgm = { pick: data.pick || "" }; paintBgm(); continue; }
+      state[d.id] = { status: data.status || "", note: data.note || "" };
+      paint(d.id);
+    }
+    paintMap(); renderSub();
+    if (!(snap.metadata && snap.metadata.fromCache)) {
+      clearTimeout(waiting);
+      if (writable) notice("표시와 메모는 이 기기에 저장됩니다. 검수를 마치면 결과 복사를 눌러 주세요.");
+    }
+  }, () => {
+    clearTimeout(waiting);
+    notice("저장된 검수 기록을 불러오지 못했습니다. 새로 표시한 것은 계속 저장을 시도합니다.", true);
+  });
+}
+
+document.getElementById("dock-next").addEventListener("click", nextOpen);
+document.getElementById("dock-tally").addEventListener("click", () => {
+  const m = document.getElementById("map-h");
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  m.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+});
+document.addEventListener("focusin", e => { if (e.target.matches("textarea")) document.body.dataset.typing = ""; });
+document.addEventListener("focusout", e => { if (e.target.matches("textarea")) delete document.body.dataset.typing; });
+renderHeader();
+renderMap();
+renderFolds();
+document.getElementById("full-slot").append(card({ id: "overall", label: "전체", kind: "full" }));
+for (const c of SHEET.cuts) document.getElementById("grid").append(card(c));
+renderSub();
+function encodeMarks(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decodeMarks(str) {
+  let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function connectLocal() {
+  const LS_KEY = "bbm_review_" + SHEET.collection;
+  const applyData = (obj) => {
+    for (const [id, data] of Object.entries(obj || {})) {
+      if (timers[id] || busy[id]) continue;
+      if (id === "bgm") { state.bgm = { pick: data.pick || "" }; paintBgm(); continue; }
+      state[id] = { status: data.status || "", note: data.note || "" };
+      paint(id);
+    }
+    paintMap(); renderSub();
+  };
+  let serverOk = false;
+  if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
+    try {
+      const r = await fetch("/api/marks", { cache: "no-store" });
+      if (r.ok) { applyData(await r.json()); serverOk = true; }
+    } catch (_) {}
+  }
+  if (!serverOk) {
+    try { applyData(JSON.parse(localStorage.getItem(LS_KEY) || "{}")); } catch (_) {}
+  }
+  const hashMatch = location.hash.match(/#s=([A-Za-z0-9_-]+)/);
+  if (hashMatch) {
+    try {
+      const shared = decodeMarks(hashMatch[1]);
+      applyData(shared);
+      try { localStorage.setItem(LS_KEY, JSON.stringify(shared)); } catch (_) {}
+    } catch (_) {}
+  }
+  const collectAll = () => {
+    const out = {};
+    const ov = cur("overall");
+    if (ov.status || ov.note) out.overall = { status: ov.status || "", note: ov.note || "" };
+    for (const c of SHEET.cuts) {
+      const s = cur(c.id);
+      if (s.status || s.note) out[c.id] = { status: s.status || "", note: s.note || "" };
+    }
+    if (state.bgm && state.bgm.pick) out.bgm = { pick: state.bgm.pick };
+    return out;
+  };
+  db = {
+    doc(path) {
+      const id = path.split("/").pop();
+      return {
+        async set(body) {
+          let all = {};
+          try { all = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (_) {}
+          all[id] = body;
+          try { localStorage.setItem(LS_KEY, JSON.stringify(all)); } catch (_) {}
+          if (serverOk) {
+            const resp = await fetch("/api/marks", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id, body }),
+            });
+            if (!resp.ok) throw new Error("save failed");
+          }
+        }
+      };
+    }
+  };
+  const copyToClip = async (text, btn, okLabel) => {
+    const orig = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = okLabel;
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try {
+        document.execCommand("copy");
+        btn.textContent = okLabel;
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      } catch (__) {
+        prompt("아래 내용을 복사해 붙여넣어 주세요:", text);
+      }
+      ta.remove();
+    }
+  };
+  const bar = el("div", "tools");
+  bar.style.marginTop = "4px";
+  const dockAct = document.getElementById("dock-act");   // the phone-ready sheet has a bottom bar for the main button
+  const copyBtn = el("button", "act", dockAct ? "결과 복사" : "채팅용 검수 결과 복사");
+  copyBtn.type = "button";
+  copyBtn.style.fontWeight = "700";
+  copyBtn.addEventListener("click", () => {
+    const lines = ["## " + SHEET.episode + " · " + SHEET.version];
+    const ov = cur("overall");
+    if (ov.status || ov.note) lines.push("- 전체: [" + (LABEL[ov.status] || "미검수") + "] " + (ov.note || ""));
+    for (const c of SHEET.cuts) {
+      const s = cur(c.id);
+      if (s.status || s.note) lines.push("- " + c.label + " (" + c.start + "–" + c.end + "): [" + (LABEL[s.status] || "미검수") + "] " + (s.note || ""));
+    }
+    if (lines.length === 1) lines.push("- (아직 표시된 항목 없음)");
+    copyToClip(lines.join("\n"), copyBtn, dockAct ? "복사됨" : "복사됨! 채팅에 붙여넣으세요");
+  });
+  const linkBtn = el("button", "act", "메모 포함 링크 복사");
+  linkBtn.type = "button";
+  linkBtn.addEventListener("click", () => {
+    const url = location.origin + location.pathname + "#s=" + encodeMarks(collectAll());
+    copyToClip(url, linkBtn, "링크 복사됨!");
+  });
+  const dlBtn = el("button", "act", "JSON 저장");
+  dlBtn.type = "button";
+  dlBtn.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(collectAll(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = SHEET.collection + "_marks.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  if (dockAct) { dockAct.append(copyBtn); bar.append(linkBtn, dlBtn); } else bar.append(copyBtn, linkBtn, dlBtn);
+  document.querySelector(".folds").after(bar);
+  notice(serverOk
+    ? "로컬 검수 서버에 연결됨 — OK / 수정 필요 / 보류와 메모가 marks.json에 즉시 저장됩니다. 다 보시면 '검수표 확인해'라고 말씀해 주세요."
+    : (dockAct
+      ? "선택과 메모는 이 기기에 자동 저장됩니다. 다 보시면 아래 '결과 복사'를 눌러 채팅에 붙여넣어 주세요."
+      : "온라인 검수표 · 선택과 메모는 이 기기에 자동 저장됩니다. 다 보시면 '채팅용 검수 결과 복사'를 눌러 채팅에 바로 붙여넣어 주세요."));
+}
+connectLocal();
+</script>
+
+</html>
